@@ -127,7 +127,7 @@ class CS2BackendTester:
                 },
                 "database_config": {
                     "Host": "localhost",
-                    "Port": 3306,
+                    "Port": "3306",
                     "User": "cs2_admin",
                     "Password": "db_password_2024",
                     "Name": "cs2_server_db"
