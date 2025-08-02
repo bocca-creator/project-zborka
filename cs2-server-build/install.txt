@@ -1,0 +1,70 @@
+╔══════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║                                   CS2 SERVER BUILD - INSTALLATION                                   ║
+║                                        Created by E1 Agent                                          ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+📋 МІСТИТЬ:
+├── Metamod:Source - Базовий фреймворк для плагінів
+├── CounterStrikeSharp - Сучасний API для CS2 плагінів  
+├── IksAdmin - Система адміністрування
+├── RanksCore - Статистика і рейтинги гравців
+├── VIPCore - VIP система з модулями
+├── WeaponPaints - Скіни зброї та агентів
+├── Advertisement - Реклама в чаті
+├── AFKManager - Управління AFK гравцями
+├── MenuManager - Система меню
+└── PlayerSettings - Налаштування гравців
+
+🚀 ВСТАНОВЛЕННЯ:
+
+1. Скопіюйте всі файли до кореневої папки вашого CS2 сервера
+   └── Структура: /path/to/cs2-server/addons/
+                                      /cfg/
+
+2. Відредагуйте основні конфігурації:
+   ├── cfg/server.cfg - Основні налаштування сервера
+   ├── cfg/autoexec.cfg - Автозапуск команд
+   └── cfg/practice.cfg - Режим практики
+
+3. Налаштуйте плагіни (за потреби):
+   ├── addons/counterstrikesharp/plugins/IksAdmin/configs/core.json
+   ├── addons/counterstrikesharp/configs/plugins/RanksCore/ranks.json  
+   ├── addons/counterstrikesharp/configs/plugins/VIPCore/vip_core.json
+   └── addons/counterstrikesharp/configs/plugins/WeaponPaints/WeaponPaints.json
+
+4. Налаштуйте MySQL базу даних (для плагінів що потребують БД):
+   └── Створіть базу даних та оновіть конфігурації плагінів
+
+5. Запустіть сервер!
+
+⚙️ КОНФІГУРАЦІЇ РЕЖИМІВ ГРИ:
+├── gamemode_competitive.cfg - Змагальний режим (24 раунди)
+├── gamemode_casual.cfg - Казуальний режим (10 раундів)  
+├── gamemode_gungame.cfg - Гонка на зброї
+├── gamemode_deathmatch.cfg - Поєдинки на смерть
+└── practice.cfg - Режим тренування
+
+🎮 КОМАНДИ СЕРВЕРА:
+├── exec gamemode_competitive - Змагальний режим
+├── exec gamemode_casual - Казуальний режим
+├── exec gamemode_gungame - Gun Game
+├── exec gamemode_deathmatch - Deathmatch
+└── exec practice - Режим практики
+
+🔧 НАЛАШТУВАННЯ ПЛАГІНІВ:
+├── !admin - Меню адміністратора (IksAdmin)
+├── !rank - Переглянути рейтинг (RanksCore)  
+├── !vip - VIP меню (VIPCore)
+├── !ws або !skins - Меню скінів (WeaponPaints)
+└── !menu - Головне меню сервера
+
+💾 БАЗА ДАНИХ:
+Плагіни IksAdmin, RanksCore, VIPCore, WeaponPaints потребують MySQL БД.
+Створіть бази даних та оновіть налаштування підключення у відповідних конфігураціях.
+
+📞 ПІДТРИМКА:
+- Документація плагінів: GitHub репозиторії кожного плагіна
+- Конфігурації налаштовані на українську мову
+- Всі основні функції готові до використання
+
+🎯 Приємної гри!
