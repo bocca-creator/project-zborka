@@ -563,6 +563,20 @@ async def update_weaponpaints_config(build_path: Path, plugin_config: Dict, db_c
     with open(config_path, 'w', encoding='utf-8') as f:
         json.dump(weaponpaints_config, f, indent=2, ensure_ascii=False)
 
+@api_router.get("/download-complete-build")
+async def download_complete_build():
+    """Завантажити повну готову збірку CS2 сервера"""
+    build_path = Path("/app/cs2-server-build-complete.tar.gz")
+    
+    if not build_path.exists():
+        raise HTTPException(status_code=404, detail="Build archive not found")
+    
+    return FileResponse(
+        path=str(build_path),
+        media_type="application/gzip",
+        filename="cs2-server-build-complete.tar.gz"
+    )
+
 # Include the router in the main app
 app.include_router(api_router)
 
