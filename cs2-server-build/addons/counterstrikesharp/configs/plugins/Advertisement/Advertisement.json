@@ -1,0 +1,17 @@
+{
+  "ConfigVersion": 1,
+  "Prefix": "[{BLUE}Server{DEFAULT}]",
+  "Messages": [
+    "Ласкаво просимо на наш CS2 сервер!",
+    "Використовуйте {GREEN}!menu{DEFAULT} для відкриття головного меню",
+    "Підтримайте сервер на нашому сайті!",
+    "Слідкуйте за нами в Discord для отримання новин",
+    "Поважайте інших гравців і дотримуйтесь правил",
+    "Використовуйте {YELLOW}!rank{DEFAULT} щоб подивитись свій рейтинг"
+  ],
+  "Interval": 180,
+  "RandomOrder": true,
+  "ChatOnly": false,
+  "EnableCenter": true,
+  "CenterTime": 5
+}

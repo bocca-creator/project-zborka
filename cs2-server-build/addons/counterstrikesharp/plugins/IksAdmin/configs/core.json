@@ -1,0 +1,48 @@
+{
+  "ConfigVersion": 1,
+  "Database": {
+    "Host": "localhost",
+    "Port": 3306,
+    "User": "cs2_user",
+    "Password": "your_password_here",
+    "Name": "cs2_admin",
+    "Prefix": "iks_"
+  },
+  "ServerId": 1,
+  "Debug": false,
+  "Prefix": "[{RED}Admin{DEFAULT}]",
+  "Commands": {
+    "kick": ["kick", "k"],
+    "ban": ["ban", "b"],
+    "unban": ["unban", "ub"],
+    "mute": ["mute", "m"],
+    "unmute": ["unmute", "um"],
+    "gag": ["gag", "g"],
+    "ungag": ["ungag", "ug"],
+    "silence": ["silence", "s"],
+    "unsilence": ["unsilence", "us"],
+    "slay": ["slay"],
+    "noclip": ["noclip", "nc"],
+    "god": ["god"],
+    "respawn": ["respawn", "res"],
+    "teleport": ["tp"],
+    "goto": ["goto"],
+    "bring": ["bring"],
+    "freeze": ["freeze"],
+    "unfreeze": ["unfreeze"],
+    "givemoney": ["givemoney", "money"],
+    "setmoney": ["setmoney"],
+    "hp": ["hp", "health"],
+    "armor": ["armor"],
+    "speed": ["speed"],
+    "gravity": ["gravity"]
+  },
+  "Immunity": {
+    "Enable": true,
+    "Mode": 1
+  },
+  "Notifications": {
+    "ShowAdminActions": true,
+    "ShowToAll": false
+  }
+}

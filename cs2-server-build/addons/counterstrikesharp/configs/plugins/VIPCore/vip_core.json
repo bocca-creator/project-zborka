@@ -1,0 +1,88 @@
+{
+  "ConfigVersion": 1,
+  "Database": {
+    "Host": "localhost",
+    "Port": 3306,
+    "User": "cs2_user",
+    "Password": "your_password_here", 
+    "Name": "cs2_vip",
+    "Prefix": "vip_"
+  },
+  "Settings": {
+    "ShowVipInChat": true,
+    "ShowVipInScoreboard": true,
+    "VipChatPrefix": "[{GOLD}VIP{DEFAULT}]",
+    "VipConnectMessage": true,
+    "VipDisconnectMessage": false
+  },
+  "Groups": {
+    "vip": {
+      "Name": "VIP",
+      "Color": "{GOLD}",
+      "Prefix": "[VIP]",
+      "Features": [
+        "vip_health",
+        "vip_armor", 
+        "vip_money",
+        "vip_respawn",
+        "vip_fastdefuse",
+        "vip_chat"
+      ],
+      "Values": {
+        "Health": 110,
+        "Armor": 100,
+        "Money": 1000,
+        "RespawnDelay": 3,
+        "DefuseTime": 5
+      }
+    },
+    "premium": {
+      "Name": "Premium",
+      "Color": "{PURPLE}",
+      "Prefix": "[Premium]", 
+      "Features": [
+        "vip_health",
+        "vip_armor",
+        "vip_money",
+        "vip_respawn",
+        "vip_fastdefuse",
+        "vip_chat",
+        "vip_bhop",
+        "vip_parachute"
+      ],
+      "Values": {
+        "Health": 120,
+        "Armor": 100,
+        "Money": 1500,
+        "RespawnDelay": 2,
+        "DefuseTime": 3
+      }
+    }
+  },
+  "Modules": {
+    "Health": {
+      "Enable": true,
+      "GiveOnSpawn": true,
+      "GiveOnRoundStart": false
+    },
+    "Armor": {
+      "Enable": true,
+      "GiveOnSpawn": true,
+      "GiveOnRoundStart": false
+    },
+    "Money": {
+      "Enable": true,
+      "GiveOnSpawn": false,
+      "GiveOnRoundStart": true
+    },
+    "Respawn": {
+      "Enable": true,
+      "MaxRespawns": 3,
+      "ShowCountdown": true
+    },
+    "FastDefuse": {
+      "Enable": true,
+      "ShowProgress": true
+    }
+  }
+}

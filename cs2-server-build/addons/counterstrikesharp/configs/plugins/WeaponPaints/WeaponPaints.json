@@ -1,0 +1,47 @@
+{
+  "ConfigVersion": 1,
+  "Database": {
+    "Host": "localhost",
+    "Port": 3306,
+    "User": "cs2_user",
+    "Password": "your_password_here",
+    "Name": "cs2_skins",
+    "Prefix": "wp_"
+  },
+  "Website": {
+    "Enable": true,
+    "Url": "https://yoursite.com/skins",
+    "ApiKey": "your_api_key_here"
+  },
+  "Settings": {
+    "ShowInChat": true,
+    "ShowMenuOnConnect": false,
+    "RefreshSkinsOnRoundStart": true,
+    "GiveWeaponsOnSpawn": false,
+    "EnableKnifeSkins": true,
+    "EnableGloveSkins": true,
+    "EnableAgentSkins": true,
+    "EnableMusicKits": true
+  },
+  "Commands": {
+    "WeaponMenu": ["ws", "skins"],
+    "KnifeMenu": ["knife", "knives"],
+    "GloveMenu": ["gloves"],
+    "AgentMenu": ["agents"],
+    "MusicMenu": ["music"]
+  },
+  "Restrictions": {
+    "VipOnly": false,
+    "MinPlaytime": 0,
+    "RequirePoints": false,
+    "PointsCost": 0
+  },
+  "DefaultSkins": {
+    "weapon_ak47": 0,
+    "weapon_m4a4": 0,
+    "weapon_awp": 0,
+    "weapon_deagle": 0,
+    "weapon_glock": 0,
+    "weapon_usp_silencer": 0
+  }
+}

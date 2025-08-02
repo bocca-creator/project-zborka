@@ -1,0 +1,45 @@
+{
+  "ConfigVersion": 1,
+  "Database": {
+    "Host": "localhost",
+    "Port": 3306,
+    "User": "cs2_user", 
+    "Password": "your_password_here",
+    "Name": "cs2_ranks",
+    "Prefix": "ranks_"
+  },
+  "Settings": {
+    "ShowRankInChat": true,
+    "ShowRankInScoreboard": true,
+    "ShowRankOnKill": true,
+    "ShowRankOnDeath": false,
+    "ShowRankOnConnect": true,
+    "SaveStatsInterval": 30,
+    "MinPlayersForStats": 4,
+    "ResetStatsOnMapChange": false
+  },
+  "PointsSystem": {
+    "KillPoints": 2,
+    "DeathPoints": -1,
+    "AssistPoints": 1,
+    "HeadshotPoints": 1,
+    "BombPlantPoints": 3,
+    "BombDefusePoints": 3,
+    "WinRoundPoints": 1,
+    "LoseRoundPoints": 0,
+    "SuicidePoints": -2,
+    "TeamKillPoints": -5
+  },
+  "Ranks": [
+    {"Name": "Новачок", "MinPoints": 0, "Color": "{GRAY}"},
+    {"Name": "Учень", "MinPoints": 50, "Color": "{LIGHTBLUE}"},
+    {"Name": "Стрілець", "MinPoints": 150, "Color": "{BLUE}"},
+    {"Name": "Боєць", "MinPoints": 300, "Color": "{GREEN}"},
+    {"Name": "Ветеран", "MinPoints": 500, "Color": "{YELLOW}"},
+    {"Name": "Експерт", "MinPoints": 800, "Color": "{ORANGE}"},
+    {"Name": "Майстер", "MinPoints": 1200, "Color": "{RED}"},
+    {"Name": "Легенда", "MinPoints": 1800, "Color": "{PURPLE}"},
+    {"Name": "Чемпіон", "MinPoints": 2500, "Color": "{PINK}"},
+    {"Name": "Глобал", "MinPoints": 3500, "Color": "{GOLD}"}
+  ]
+}
