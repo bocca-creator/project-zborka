@@ -1,0 +1,28 @@
+{
+  "ConfigVersion": 1,
+  "MenuCommand": ["menu", "main"],
+  "ShowOnConnect": false,
+  "MenuTitle": "Головне меню сервера",
+  "MenuOptions": [
+    {
+      "Text": "Статистика гравця",
+      "Command": "rank"
+    },
+    {
+      "Text": "VIP інформація", 
+      "Command": "vip"
+    },
+    {
+      "Text": "Скіни зброї",
+      "Command": "ws"
+    },
+    {
+      "Text": "Налаштування",
+      "Command": "settings"
+    },
+    {
+      "Text": "Правила сервера",
+      "Command": "rules"
+    }
+  ]
+}

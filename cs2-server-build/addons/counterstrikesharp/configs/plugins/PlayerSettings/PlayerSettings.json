@@ -1,0 +1,34 @@
+{
+  "ConfigVersion": 1,
+  "Database": {
+    "Host": "localhost",
+    "Port": 3306,
+    "User": "cs2_user",
+    "Password": "your_password_here",
+    "Name": "cs2_settings",
+    "Prefix": "ps_"
+  },
+  "Settings": [
+    {
+      "Name": "HUD Position",
+      "Type": "select",
+      "Options": ["Top", "Center", "Bottom"],
+      "Default": "Bottom",
+      "Command": "hud"
+    },
+    {
+      "Name": "Sound Volume",
+      "Type": "range", 
+      "Min": 0,
+      "Max": 100,
+      "Default": 70,
+      "Command": "volume"
+    },
+    {
+      "Name": "Auto Buy",
+      "Type": "boolean",
+      "Default": false,
+      "Command": "autobuy"
+    }
+  ]
+}

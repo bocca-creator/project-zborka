@@ -1,0 +1,12 @@
+{
+  "ConfigVersion": 1,
+  "MaxAFKTime": 120,
+  "WarningTime": 90,
+  "KickAFK": true,
+  "MoveToSpectator": false,
+  "CheckInterval": 5,
+  "MinPlayers": 4,
+  "IgnoreAdmins": true,
+  "AFKMessage": "{player} був кікнутий за AFK",
+  "WarningMessage": "Увага! Ви будете кікнуті через {time} секунд за AFK"
+}
