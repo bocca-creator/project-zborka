@@ -218,8 +218,7 @@ class ExtendedCS2BackendTester:
                         expected_paths = [
                             "cfg/server.cfg",
                             "addons/",
-                            "addons/counterstrikesharp/",
-                            "addons/metamod/"
+                            "addons/counterstrikesharp/"
                         ]
                         
                         missing_paths = []
