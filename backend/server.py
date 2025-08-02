@@ -1,15 +1,22 @@
 from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import json
+import zipfile
+import tempfile
+import shutil
 from pathlib import Path
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any
 import uuid
 from datetime import datetime
 from enum import Enum
+import io
 
 
 ROOT_DIR = Path(__file__).parent
@@ -21,7 +28,7 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 # Create the main app without a prefix
-app = FastAPI(title="CS2 Server Management API", version="1.0.0")
+app = FastAPI(title="CS2 Server Builder API", version="1.0.0")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
@@ -29,203 +36,219 @@ api_router = APIRouter(prefix="/api")
 # Enums
 class GameMode(str, Enum):
     CLASSIC = "classic"
-    DEFUSE = "defuse"
+    COMPETITIVE = "competitive"
+    CASUAL = "casual"
     GUNGAME = "gungame"
+    DEATHMATCH = "deathmatch"
     SURF = "surf"
     ZOMBIE = "zombie"
-    RACE = "race"
     CUSTOM = "custom"
 
-class PlayerGroup(str, Enum):
-    ADMIN = "admin"
-    MODERATOR = "moderator"
-    VIP = "vip"
-    PLAYER = "player"
-
-class MapType(str, Enum):
-    STANDARD = "standard"
-    CUSTOM = "custom"
-
-# CS2 Server Models
-class ServerConfig(BaseModel):
+# CS2 Server Build Models
+class BuildConfiguration(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
+    server_name: str
     max_players: int = Field(ge=1, le=64, default=16)
     password: Optional[str] = None
     rcon_password: str
-    port: int = Field(ge=1024, le=65535, default=27015)
+    game_mode: GameMode = GameMode.COMPETITIVE
     tickrate: int = Field(ge=64, le=128, default=64)
-    game_mode: GameMode = GameMode.CLASSIC
     friendly_fire: bool = False
     auto_balance: bool = True
+    
+    # Plugin configurations
+    plugins: Dict[str, Any] = Field(default_factory=dict)
+    
+    # Database settings
+    database_config: Optional[Dict[str, str]] = None
+    
     created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
 
-class ServerConfigCreate(BaseModel):
-    name: str
+class BuildConfigurationCreate(BaseModel):
+    server_name: str
     max_players: int = Field(ge=1, le=64, default=16)
     password: Optional[str] = None
     rcon_password: str
-    port: int = Field(ge=1024, le=65535, default=27015)
+    game_mode: GameMode = GameMode.COMPETITIVE
     tickrate: int = Field(ge=64, le=128, default=64)
-    game_mode: GameMode = GameMode.CLASSIC
     friendly_fire: bool = False
     auto_balance: bool = True
+    plugins: Dict[str, Any] = Field(default_factory=dict)
+    database_config: Optional[Dict[str, str]] = None
 
-class ServerConfigUpdate(BaseModel):
-    name: Optional[str] = None
-    max_players: Optional[int] = Field(ge=1, le=64, default=None)
-    password: Optional[str] = None
-    rcon_password: Optional[str] = None
-    port: Optional[int] = Field(ge=1024, le=65535, default=None)
-    tickrate: Optional[int] = Field(ge=64, le=128, default=None)
-    game_mode: Optional[GameMode] = None
-    friendly_fire: Optional[bool] = None
-    auto_balance: Optional[bool] = None
-
-class Map(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    display_name: str
-    map_type: MapType
-    game_mode: GameMode
-    file_path: Optional[str] = None
-    workshop_id: Optional[str] = None
-    is_active: bool = True
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-
-class MapCreate(BaseModel):
-    name: str
-    display_name: str
-    map_type: MapType
-    game_mode: GameMode
-    file_path: Optional[str] = None
-    workshop_id: Optional[str] = None
-    is_active: bool = True
-
-class Plugin(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    display_name: str
-    description: str
-    category: str  # "anticheat", "moderation", "economy", "statistics", "chat", "gameplay"
-    version: str
-    is_enabled: bool = True
-    config: Dict[str, Any] = Field(default_factory=dict)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
-
-class PluginCreate(BaseModel):
+class PluginInfo(BaseModel):
     name: str
     display_name: str
     description: str
     category: str
-    version: str
     is_enabled: bool = True
-    config: Dict[str, Any] = Field(default_factory=dict)
+    config_template: Dict[str, Any] = Field(default_factory=dict)
+    requires_database: bool = False
 
-class PluginUpdate(BaseModel):
-    display_name: Optional[str] = None
-    description: Optional[str] = None
-    version: Optional[str] = None
-    is_enabled: Optional[bool] = None
-    config: Optional[Dict[str, Any]] = None
+# Available plugins information
+AVAILABLE_PLUGINS = {
+    "metamod": {
+        "name": "metamod",
+        "display_name": "Metamod:Source",
+        "description": "Базовий фреймворк для плагінів Source движка",
+        "category": "framework",
+        "is_enabled": True,
+        "requires_database": False,
+        "config_template": {}
+    },
+    "counterstrikesharp": {
+        "name": "counterstrikesharp", 
+        "display_name": "CounterStrikeSharp",
+        "description": "Сучасний API для розробки плагінів CS2",
+        "category": "framework",
+        "is_enabled": True,
+        "requires_database": False,
+        "config_template": {}
+    },
+    "iksadmin": {
+        "name": "iksadmin",
+        "display_name": "IksAdmin",
+        "description": "Повнофункціональна система адміністрування",
+        "category": "administration",
+        "is_enabled": True,
+        "requires_database": True,
+        "config_template": {
+            "Database": {
+                "Host": "localhost",
+                "Port": 3306,
+                "User": "cs2_user",
+                "Password": "your_password_here",
+                "Name": "cs2_admin"
+            },
+            "Commands": ["kick", "ban", "mute", "gag", "slay"],
+            "Immunity": {"Enable": True, "Mode": 1}
+        }
+    },
+    "rankscore": {
+        "name": "rankscore",
+        "display_name": "RanksCore",
+        "description": "Система рангів та статистики гравців",
+        "category": "statistics",
+        "is_enabled": True,
+        "requires_database": True,
+        "config_template": {
+            "Database": {
+                "Host": "localhost",
+                "Port": 3306,
+                "User": "cs2_user",
+                "Password": "your_password_here", 
+                "Name": "cs2_ranks"
+            },
+            "PointsSystem": {
+                "KillPoints": 2,
+                "DeathPoints": -1,
+                "AssistPoints": 1
+            }
+        }
+    },
+    "vipcore": {
+        "name": "vipcore",
+        "display_name": "VIPCore",
+        "description": "Гнучка VIP система з модулями",
+        "category": "vip",
+        "is_enabled": True,
+        "requires_database": True,
+        "config_template": {
+            "Database": {
+                "Host": "localhost", 
+                "Port": 3306,
+                "User": "cs2_user",
+                "Password": "your_password_here",
+                "Name": "cs2_vip"
+            },
+            "Groups": {
+                "vip": {"Name": "VIP", "Features": ["vip_health", "vip_armor"]},
+                "premium": {"Name": "Premium", "Features": ["vip_health", "vip_armor", "vip_respawn"]}
+            }
+        }
+    },
+    "weaponpaints": {
+        "name": "weaponpaints",
+        "display_name": "WeaponPaints",
+        "description": "Система скінів зброї та агентів",
+        "category": "skins",
+        "is_enabled": True,
+        "requires_database": True,
+        "config_template": {
+            "Database": {
+                "Host": "localhost",
+                "Port": 3306,
+                "User": "cs2_user",
+                "Password": "your_password_here",
+                "Name": "cs2_skins"
+            },
+            "Website": {
+                "Enable": True,
+                "Url": "https://yoursite.com/skins"
+            }
+        }
+    },
+    "advertisement": {
+        "name": "advertisement",
+        "display_name": "Advertisement",
+        "description": "Реклама та повідомлення в чаті",
+        "category": "chat",
+        "is_enabled": True,
+        "requires_database": False,
+        "config_template": {
+            "Messages": [
+                "Ласкаво просимо на наш сервер!",
+                "Використовуйте !menu для головного меню"
+            ],
+            "Interval": 180
+        }
+    },
+    "afkmanager": {
+        "name": "afkmanager",
+        "display_name": "AFK Manager",
+        "description": "Автоматичне управління AFK гравцями",
+        "category": "moderation",
+        "is_enabled": True,
+        "requires_database": False,
+        "config_template": {
+            "MaxAFKTime": 120,
+            "WarningTime": 90,
+            "KickAFK": True
+        }
+    }
+}
 
-class PlayerPermission(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    group: PlayerGroup
-    permissions: List[str]
-    description: str
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-
-class PlayerPermissionCreate(BaseModel):
-    group: PlayerGroup
-    permissions: List[str]
-    description: str
-
-# CS2 Server Configuration API Routes
+# Build API Routes
 @api_router.get("/")
 async def root():
-    return {"message": "CS2 Server Management API", "version": "1.0.0"}
+    return {"message": "CS2 Server Builder API", "version": "1.0.0"}
 
-# Server Configuration Routes
-@api_router.post("/server", response_model=ServerConfig)
-async def create_server_config(config: ServerConfigCreate):
-    server_dict = config.dict()
-    server_obj = ServerConfig(**server_dict)
-    result = await db.server_configs.insert_one(server_obj.dict())
-    return server_obj
+@api_router.get("/plugins", response_model=List[PluginInfo])
+async def get_available_plugins():
+    """Отримати список доступних плагінів"""
+    return [PluginInfo(**plugin) for plugin in AVAILABLE_PLUGINS.values()]
 
-@api_router.get("/server", response_model=List[ServerConfig])
-async def get_server_configs():
-    configs = await db.server_configs.find().to_list(1000)
-    return [ServerConfig(**config) for config in configs]
+@api_router.post("/build", response_model=BuildConfiguration)
+async def create_build_config(config: BuildConfigurationCreate):
+    """Створити конфігурацію збірки"""
+    build_dict = config.dict()
+    build_obj = BuildConfiguration(**build_dict)
+    result = await db.build_configs.insert_one(build_obj.dict())
+    return build_obj
 
-@api_router.get("/server/{config_id}", response_model=ServerConfig)
-async def get_server_config(config_id: str):
-    config = await db.server_configs.find_one({"id": config_id})
+@api_router.get("/build", response_model=List[BuildConfiguration])
+async def get_build_configs():
+    """Отримати список збережених конфігурацій"""
+    configs = await db.build_configs.find().to_list(100)
+    return [BuildConfiguration(**config) for config in configs]
+
+@api_router.get("/build/{build_id}", response_model=BuildConfiguration)  
+async def get_build_config(build_id: str):
+    """Отримати конкретну конфігурацію збірки"""
+    config = await db.build_configs.find_one({"id": build_id})
     if not config:
-        raise HTTPException(status_code=404, detail="Server configuration not found")
-    return ServerConfig(**config)
-
-@api_router.put("/server/{config_id}", response_model=ServerConfig)
-async def update_server_config(config_id: str, update_data: ServerConfigUpdate):
-    update_dict = {k: v for k, v in update_data.dict().items() if v is not None}
-    if not update_dict:
-        raise HTTPException(status_code=400, detail="No update data provided")
-    
-    update_dict["updated_at"] = datetime.utcnow()
-    
-    result = await db.server_configs.update_one(
-        {"id": config_id},
-        {"$set": update_dict}
-    )
-    
-    if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Server configuration not found")
-    
-    updated_config = await db.server_configs.find_one({"id": config_id})
-    return ServerConfig(**updated_config)
-
-@api_router.delete("/server/{config_id}")
-async def delete_server_config(config_id: str):
-    result = await db.server_configs.delete_one({"id": config_id})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Server configuration not found")
-    return {"message": "Server configuration deleted successfully"}
-
-# Maps Routes
-@api_router.post("/maps", response_model=Map)
-async def create_map(map_data: MapCreate):
-    map_dict = map_data.dict()
-    map_obj = Map(**map_dict)
-    result = await db.maps.insert_one(map_obj.dict())
-    return map_obj
-
-@api_router.get("/maps", response_model=List[Map])
-async def get_maps(game_mode: Optional[GameMode] = None, map_type: Optional[MapType] = None):
-    filter_dict = {}
-    if game_mode:
-        filter_dict["game_mode"] = game_mode
-    if map_type:
-        filter_dict["map_type"] = map_type
-    
-    maps = await db.maps.find(filter_dict).to_list(1000)
-    return [Map(**map_data) for map_data in maps]
-
-@api_router.get("/maps/{map_id}", response_model=Map)
-async def get_map(map_id: str):
-    map_data = await db.maps.find_one({"id": map_id})
-    if not map_data:
-        raise HTTPException(status_code=404, detail="Map not found")
-    return Map(**map_data)
-
-@api_router.delete("/maps/{map_id}")
-async def delete_map(map_id: str):
-    result = await db.maps.delete_one({"id": map_id})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Map not found")
-    return {"message": "Map deleted successfully"}
+        raise HTTPException(status_code=404, detail="Build configuration not found")
+    return BuildConfiguration(**config)
 
 # Include the router in the main app
 app.include_router(api_router)
